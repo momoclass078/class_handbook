@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>手冊日日清互動版面</title>
+    <style>
+        /* --- CSS 樣式設計區域 --- */
+        
+        /* 1. 整體背景設定：卡通森林 */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            /* 這裡使用一個免費的卡通森林素材作為背景，你可以稍後替換 */
+            background-image: url('https://img.freepik.com/free-vector/hand-drawn-forest-landscape_23-2149155029.jpg?w=1380&t=st=1708500000~exp=1708500600~hmac=5b5d010000000000000000000000000000000000000000000000000000000000');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            margin: 0;
+            padding: 20px;
+            height: 100vh; /* 讓背景填滿視窗高度 */
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* 2. 標題設計 */
+        h1 {
+            color: #fff;
+            text-shadow: 3px 3px 0px #4a7c2a, -3px -3px 0px #4a7c2a, 3px -3px 0px #4a7c2a, -3px 3px 0px #4a7c2a; /* 增加可愛的描邊效果 */
+            font-size: 3em;
+            margin-bottom: 20px;
+            background-color: rgba(255, 255, 255, 0.3);
+            padding: 10px 30px;
+            border-radius: 20px;
+            text-align: center;
+        }
+
+        /* 3. 數字卡片網格容器 */
+        #grid-container {
+            display: grid;
+            /* 核心設定：10列，每列寬度平均分配 */
+            grid-template-columns: repeat(10, 1fr);
+            gap: 15px; /* 卡片之間的間距 */
+            width: 95%;
+            max-width: 1200px;
+            background-color: rgba(255, 255, 255, 0.6); /* 半透明白色底板，讓卡片更清楚 */
+            padding: 20px;
+            border-radius: 30px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        /* 4. 單張數字動物卡片設計 */
+        .animal-card {
+            background-color: #fff;
+            border-radius: 15px;
+            border: 3px solid #8bc34a;
+            aspect-ratio: 1 / 1; /* 保持正方形 */
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer; /* 滑鼠移上去變成手指形狀 */
+            transition: all 0.3s ease; /* 讓變色有動畫效果 */
+            box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 滑鼠懸停效果 */
+        .animal-card:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+
+        /* 卡片內的數字 */
+        .number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #333;
+            z-index: 2; /* 確保數字在最上層 */
+        }
+
+        /* 卡片內的動物 (這裡用 Emoji 代替圖片) */
+        .animal-emoji {
+            font-size: 4em;
+            position: absolute;
+            opacity: 0.3; /* 讓動物稍微透明當背景，才不會擋住數字 */
+            z-index: 1;
+            bottom: 5px;
+            right: 5px;
+        }
+
+        /* 5. 關鍵互動狀態：當卡片被標記為「已完成」時的樣式 */
+        .animal-card.checked {
+            background-color: #e0e0e0; /* 變為淺灰色背景 */
+            opacity: 0.5; /* 整張卡片變半透明淺色 */
+            border-color: #ccc;
+            transform: scale(0.95); /* 稍微縮小一點表示已按下 */
+            box-shadow: none;
+        }
+        
+        /* 針對小螢幕的簡單調整 */
+        @media (max-width: 768px) {
+             #grid-container {
+                 grid-template-columns: repeat(5, 1fr); /* 平板可能改為一排5個 */
+             }
+             h1 { font-size: 2em; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>[手冊日日清]</h1>
+
+    <div id="grid-container">
+        </div>
+
+    <script>
+        /* --- JavaScript 互動邏輯區域 --- */
+
+        // 準備 30 個不同的動物 Emoji
+        const animals = [
+            '🦁', '🐯', '🐻', '🐨', '🐼', '🐸', '🦊', '🐵', '🐔', '🐧',
+            '🐦', '🐤', '🦆', '🦅', '🦉', '🦇', '🐺', '🐗', '🐴', '🦄',
+            '🐝', '🐛', '🦋', '🐌', '🐞', '🐢', '🐍', '🦎', '🐙', '🐠'
+        ];
+
+        const gridContainer = document.getElementById('grid-container');
+
+        // 迴圈產生 1 到 30 號的卡片
+        for (let i = 1; i <= 30; i++) {
+            // 1. 建立卡片外框
+            const card = document.createElement('div');
+            card.classList.add('animal-card');
+
+            // 2. 建立數字元素
+            const numberDiv = document.createElement('div');
+            numberDiv.classList.add('number');
+            numberDiv.innerText = i;
+
+            // 3. 建立動物元素 (使用對應的 Emoji)
+            const animalDiv = document.createElement('div');
+            animalDiv.classList.add('animal-emoji');
+            // animals[i-1] 是因為陣列是從 0 開始算的
+            animalDiv.innerText = animals[i-1] || '🐾'; 
+
+            // 4. 將數字和動物放入卡片中
+            card.appendChild(numberDiv);
+            card.appendChild(animalDiv);
+
+            // 5. 加入關鍵的點擊事件監聽器
+            card.addEventListener('click', function() {
+                // 這行指令就是魔法所在：
+                // 每次點擊，它會切換卡片是否有 'checked' 這個樣式類別
+                // 如果沒有就加上 (變淺色)，如果有就移除 (變回原色)
+                this.classList.toggle('checked');
+            });
+
+            // 6. 將做好的卡片放入網格容器中
+            gridContainer.appendChild(card);
+        }
+    </script>
+
+</body>
+</html>
